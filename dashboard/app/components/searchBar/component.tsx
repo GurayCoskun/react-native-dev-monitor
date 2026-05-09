@@ -15,8 +15,9 @@ export default function SearchBar(props: SearchBarProps) {
 
   return (
     <React.Fragment>
-      <div className="flex p-2 bg-[#f5f5f5] gap-2">
+      <div className="flex p-2 bg-transparent gap-2">
         <Input
+          sx={{ color: '#ffffff' }}
           fullWidth
           size="small"
           value={value}
@@ -26,6 +27,7 @@ export default function SearchBar(props: SearchBarProps) {
             value ? (
               <InputAdornment position="end">
                 <IconButton
+                  sx={{ color: '#ffffff' }}
                   size="small"
                   aria-label="clear search"
                   onClick={() => onChange('')}
@@ -44,16 +46,17 @@ export default function SearchBar(props: SearchBarProps) {
             invisible={!isFilterApplied}
           >
             <IconButton
+              sx={{ color: '#ffffff' }}
               size="small"
               onClick={() => setOpen(true)}
               aria-label="filters"
-              className="border-2 border-slate-200 hover:border-red-500 bg-transparent hover:bg-red-50 text-slate-500 p-2 rounded-xl transition-all duration-200 cursor-pointer active:scale-95 group flex items-center justify-center"
             >
               <FilterList />
             </IconButton>
           </Badge>
           <IconButton
-            className="border-2 border-slate-200 hover:border-red-500 bg-transparent hover:bg-red-50 text-slate-500 hover:text-red-600 p-2 rounded-xl transition-all duration-200 cursor-pointer active:scale-95 group flex items-center justify-center"
+            sx={{ color: '#ffffff' }}
+            className="hover:border-red-500 hover:bg-red-50 transition-all duration-200 cursor-pointer active:scale-95 group flex items-center justify-center"
             onClick={onClickDelete}
           >
             <Delete className="w-8 h-8 group-hover:rotate-12 transition-transform" />

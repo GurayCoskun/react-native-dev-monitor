@@ -27,7 +27,9 @@
 ## ✨ Features
 
 - **Zero Config:** Just import and start monitoring.
-- **Modern Web Dashboard:** A clean, fast, and searchable interface for all your network logs.
+- **Modern Web Dashboard:** A sleek, Vision UI-inspired dark theme with real-time log monitoring.
+- **Remote Deep Link Trigger:** Trigger and manage deep links directly from the dashboard to your mobile device.
+- **Draggable Overlay:** A floating "mini" bubble in your app that you can move anywhere on the screen.
 - **Real-time Updates:** Powered by [Socket.io](https://socket.io) for instantaneous data streaming.
 - **Integrated CLI:** Launch the dashboard and proxy server with a single command.
 
@@ -62,7 +64,7 @@ npx react-native-dev-monitor
 This will automatically open your default browser at `http://localhost:3001`.
 
 **3. In-App UI**
-If you want to inspect logs directly within your mobile app, you can use the built-in Overlay component. It provides both a minimized "bubble" view and a full-screen log inspector.
+If you want to inspect logs directly within your mobile app, you can use the built-in Overlay component. It provides a draggable, floating "bubble" view and a full-screen log inspector.
 
 ```bash
 import { DevMonitorOverlay } from 'react-native-dev-monitor';

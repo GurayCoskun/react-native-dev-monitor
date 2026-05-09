@@ -4,7 +4,7 @@ import TableCell, {
   tableCellClasses,
   type TableCellProps,
 } from '@mui/material/TableCell';
-import { type SortKey } from '../../hooks/useApiLogsService';
+import type { UseApiLogsReturn, SortKey } from '../../types';
 
 type TableHeaderCellType = {
   title: string;
@@ -15,10 +15,14 @@ type TableHeaderCellType = {
 type LogsTableProps = {
   onClickRow?: (log: NetworkLog) => void;
   selectedApiLog?: NetworkLog;
+  service: UseApiLogsReturn;
 };
 
 const StyledTableCell = styled(TableCell)(() => {
   return {
+    backgroundColor: '#0B1739',
+    color: '#ffffff',
+    fontFamily: 'Nunito',
     [`&.${tableCellClasses.head}`]: {
       fontWeight: 'bold',
     },

@@ -1,14 +1,11 @@
-import React from 'react';
-import { formatDuration, getLogColors } from '../../../../src/core';
 import { HourglassEmpty } from '@mui/icons-material';
 import { TableSortLabel } from '@mui/material';
-import Paper from '@mui/material/Paper';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
+import { formatDuration, getLogColors } from '../../../../src/core';
 import { useTableService } from '../../hooks/useTableService';
 import SearchBar from '../searchBar/component';
 import { TableRowContextMenu } from '../tableRowContextMenu/component';
@@ -17,10 +14,12 @@ import {
   StyledTableCell,
   type TableHeaderCellType,
 } from './types';
-import { useApiLogs } from '../../hooks/useApiLogsService';
+
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import { Box } from '../box/component';
 
 export const LogsTable = (props: LogsTableProps) => {
-  const { selectedApiLog, onClickRow } = props;
+  const { selectedApiLog, onClickRow, service } = props;
 
   const {
     logs,
@@ -32,7 +31,7 @@ export const LogsTable = (props: LogsTableProps) => {
     sortKey,
     sortDirection,
     toggleSort,
-  } = useApiLogs();
+  } = service;
 
   const { menuPosition, setMenuPosition, contextLog, handleContextMenu } =
     useTableService();
@@ -64,11 +63,8 @@ export const LogsTable = (props: LogsTableProps) => {
   ];
 
   return (
-    <React.Fragment>
-      <TableContainer
-        component={Paper}
-        sx={{ maxHeight: '100vh', overflowY: 'auto' }}
-      >
+    <div className="h-full flex flex-col w-full">
+      <Box className="flex flex-col flex-1 overflow-y-auto">
         <SearchBar
           value={searchQuery}
           onChange={setSearchQuery}
@@ -85,6 +81,13 @@ export const LogsTable = (props: LogsTableProps) => {
                   key={`Table_Header_${item.title}`}
                 >
                   <TableSortLabel
+                    sx={{ color: '#ffffff !important' }}
+                    IconComponent={(props) => (
+                      <ArrowDownwardIcon
+                        {...props}
+                        sx={{ color: '#ffffff !important' }}
+                      />
+                    )}
                     active={sortKey === item.sortKey}
                     direction={sortKey === item.sortKey ? sortDirection : 'asc'}
                     onClick={() => toggleSort(item.sortKey)}
@@ -99,8 +102,11 @@ export const LogsTable = (props: LogsTableProps) => {
           <TableBody>
             {logs.map((log) => {
               const { statusColor, responseTimeColor } = getLogColors(log);
-              const sxStatus = { color: statusColor };
-              const sxResponseTime = { color: responseTimeColor };
+              const sxStatus = { color: statusColor, fontFamily: 'Nunito' };
+              const sxResponseTime = {
+                color: responseTimeColor,
+                fontFamily: 'Nunito',
+              };
               return (
                 <TableRow
                   key={log.id}
@@ -116,16 +122,22 @@ export const LogsTable = (props: LogsTableProps) => {
                     },
                     {
                       'backgroundColor':
-                        selectedApiLog?.id === log.id ? '#a1b7ddff' : 'white',
+                        selectedApiLog?.id === log.id
+                          ? '#a1b7ddff'
+                          : '#ecf3f8ff',
                       'cursor': 'pointer',
-                      '&:hover': { backgroundColor: '#f5f5f5' },
+                      '&:hover': { backgroundColor: '#b5ddeaff' },
                     },
                   ]}
                 >
-                  <TableCell component="th" scope="row">
+                  <TableCell
+                    component="th"
+                    scope="row"
+                    sx={{ fontFamily: 'Nunito' }}
+                  >
                     {new Date(log.startTime).toISOString()}
                   </TableCell>
-                  <TableCell>{log.url}</TableCell>
+                  <TableCell sx={{ fontFamily: 'Nunito' }}>{log.url}</TableCell>
                   <TableCell
                     sx={sxStatus}
                     style={{ fontWeight: 'bold' }}
@@ -133,7 +145,9 @@ export const LogsTable = (props: LogsTableProps) => {
                   >
                     {log.status ?? 'Pending'}
                   </TableCell>
-                  <TableCell align="right">{log.method}</TableCell>
+                  <TableCell align="right" sx={{ fontFamily: 'Nunito' }}>
+                    {log.method}
+                  </TableCell>
                   <TableCell align="right" sx={sxResponseTime}>
                     {formatDuration(log)}
                   </TableCell>
@@ -156,7 +170,7 @@ export const LogsTable = (props: LogsTableProps) => {
             <p>Waiting for api calls.</p>
           </div>
         )}
-      </TableContainer>
+      </Box>
       {contextLog ? (
         <TableRowContextMenu
           log={contextLog}
@@ -164,6 +178,6 @@ export const LogsTable = (props: LogsTableProps) => {
           close={() => setMenuPosition(undefined)}
         />
       ) : null}
-    </React.Fragment>
+    </div>
   );
 };

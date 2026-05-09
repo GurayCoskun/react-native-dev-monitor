@@ -8,6 +8,8 @@ const { default: openBrowser } = require('open');
 const SOCKET_EVENTS = {
   APP_TO_SERVER: 'app:network-log',
   SERVER_TO_DASHBOARD: 'web:new-log',
+  DASHBOARD_TO_APP_DEEP_LINK_TRIGGER: 'web:deep-link-trigger',
+  APP_TO_DASHBOARD_DEEP_LINK_RESULT: 'app:deep-link-result',
 
   DISCONNECTED: 'disconnect',
 };
@@ -28,6 +30,20 @@ io.on('connection', (socket) => {
 
   socket.on(SOCKET_EVENTS.APP_TO_SERVER, (data) => {
     socket.broadcast.emit(SOCKET_EVENTS.SERVER_TO_DASHBOARD, data);
+  });
+
+  socket.on(SOCKET_EVENTS.DASHBOARD_TO_APP_DEEP_LINK_TRIGGER, (data) => {
+    socket.broadcast.emit(
+      SOCKET_EVENTS.DASHBOARD_TO_APP_DEEP_LINK_TRIGGER,
+      data
+    );
+  });
+
+  socket.on(SOCKET_EVENTS.APP_TO_DASHBOARD_DEEP_LINK_RESULT, (data) => {
+    socket.broadcast.emit(
+      SOCKET_EVENTS.APP_TO_DASHBOARD_DEEP_LINK_RESULT,
+      data
+    );
   });
 
   socket.on('disconnect', () => {
