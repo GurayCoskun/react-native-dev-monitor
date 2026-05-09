@@ -37,4 +37,8 @@ const stringifyValue = (value: unknown) => {
   }
 };
 
-export { getQueryParams, stringifyValue, shellEscape };
+const isValidDeepLink = (value: string) => {
+  return /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(value.trim());
+};
+
+export { getQueryParams, stringifyValue, shellEscape, isValidDeepLink };

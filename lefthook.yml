@@ -3,10 +3,12 @@ pre-commit:
   commands:
     lint:
       glob: '*.{js,ts,jsx,tsx}'
+      exclude: '(^|/)dashboard-dist/'
       run: npx eslint {staged_files}
 
     types:
       glob: '*.{js,ts, jsx, tsx}'
+      exclude: '(^|/)dashboard-dist/'
       run: npx tsc
 commit-msg:
   parallel: true

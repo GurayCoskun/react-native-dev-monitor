@@ -75,7 +75,8 @@ export class XHRInterceptor {
           return originalSend.apply(this, arguments as any);
         }
 
-        this._log.requestBody = body;
+        this._log.requestBody =
+          typeof body === 'string' ? JSON.parse(body) : body;
 
         const emitFinalLog = async () => {
           if (!this._log) return;

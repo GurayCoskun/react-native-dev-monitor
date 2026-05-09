@@ -24,6 +24,6 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules/', 'lib/', 'web/', 'src/interceptor/*'],
+    ignores: ['node_modules/', 'lib/', 'dashboard-dist/', 'src/interceptor/*'],
   },
 ]);

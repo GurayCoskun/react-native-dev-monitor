@@ -4,16 +4,11 @@ import {
   SOCKET_EVENTS,
 } from '../../../src/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { io } from 'socket.io-client';
+import { socket } from '../lib/socket';
 
-const socket = io('http://localhost:3001', {
-  transports: ['websocket'],
-});
+import type { UseApiLogsReturn, SortKey, SortDirection } from '../types';
 
-type SortKey = 'startTime' | 'url' | 'status' | 'method' | 'responseTime';
-type SortDirection = 'asc' | 'desc';
-
-const useApiLogs = () => {
+const useApiLogs = (): UseApiLogsReturn => {
   // TODO DeviceInfo
   // const [deviceInfo, setDeviceInfo] = useState<DeviceType | null>(null);
   const [logs, setLogs] = useState<NetworkLog[]>([]);
@@ -167,5 +162,4 @@ const useApiLogs = () => {
   };
 };
 
-export type { SortKey, SortDirection };
 export { useApiLogs };

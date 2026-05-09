@@ -1,9 +1,18 @@
-import { BackHandler, Modal, StyleSheet, Text, View } from 'react-native';
+import {
+  BackHandler,
+  Modal,
+  StyleSheet,
+  Text,
+  View,
+  Animated,
+  PanResponder,
+  Dimensions,
+} from 'react-native';
 import { Button } from './components/button/component';
 import { LogDetail } from './components/logDetail/component';
 import { LogList } from './components/logList/component';
 import { useDevMonitorLogs } from './utils/hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 type DevMonitorOverlayProps = {
   mode?: 'fullscreen' | 'mini';
@@ -15,6 +24,50 @@ export const DevMonitorOverlay = (props: DevMonitorOverlayProps) => {
   const { logs, clearLogs, selectedLog, setSelectedLog } = useDevMonitorLogs();
 
   const [open, setOpen] = useState(mode === 'fullscreen');
+
+  const pan = useRef(new Animated.ValueXY()).current;
+  const panOffset = useRef({ x: 0, y: 0 }).current;
+  const { width, height } = Dimensions.get('window');
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 5 || Math.abs(gestureState.dy) > 5;
+      },
+      onPanResponderGrant: () => {
+        pan.setOffset({
+          x: panOffset.x,
+          y: panOffset.y,
+        });
+        pan.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: (_, gestureState) => {
+        let nextX = gestureState.dx;
+        let nextY = gestureState.dy;
+
+        const totalX = panOffset.x + nextX;
+        const totalY = panOffset.y + nextY;
+
+        // Define boundaries considering fab size and safe areas loosely
+        const minX = -width + 120;
+        const maxX = 16;
+        const minY = -height + 120;
+        const maxY = 0;
+
+        if (totalX < minX) nextX = minX - panOffset.x;
+        if (totalX > maxX) nextX = maxX - panOffset.x;
+        if (totalY < minY) nextY = minY - panOffset.y;
+        if (totalY > maxY) nextY = maxY - panOffset.y;
+
+        pan.setValue({ x: nextX, y: nextY });
+      },
+      onPanResponderRelease: () => {
+        pan.flattenOffset();
+        panOffset.x = (pan.x as any)._value;
+        panOffset.y = (pan.y as any)._value;
+      },
+    })
+  ).current;
 
   useEffect(() => {
     const onBack = () => {
@@ -67,15 +120,21 @@ export const DevMonitorOverlay = (props: DevMonitorOverlayProps) => {
 
   return (
     <>
-      <View pointerEvents="box-none" style={styles.fabContainer}>
-        {mode === 'mini' ? (
+      {mode === 'mini' ? (
+        <Animated.View
+          style={[
+            styles.fabContainer,
+            { transform: [{ translateX: pan.x }, { translateY: pan.y }] },
+          ]}
+          {...panResponder.panHandlers}
+        >
           <Button
             variant="fab"
             title={`Logs ${logs.length}`}
             onPress={() => setOpen(true)}
           />
-        ) : null}
-      </View>
+        </Animated.View>
+      ) : null}
       {mode === 'mini' ? (
         <Modal
           visible={open}
