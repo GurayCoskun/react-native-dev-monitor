@@ -1,7 +1,12 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Share } from 'react-native';
 import type { LogDetailPropsType } from './types';
 import { Button } from '../button/component';
-import { formatDuration, getQueryParams, stringifyValue } from '../../../core';
+import {
+  buildCurlCommand,
+  formatDuration,
+  getQueryParams,
+  stringifyValue,
+} from '../../../core';
 
 export const LogDetail = (props: LogDetailPropsType) => {
   const { log, onPressBack } = props;
@@ -14,6 +19,42 @@ export const LogDetail = (props: LogDetailPropsType) => {
     } catch {
       return url;
     }
+  };
+
+  const shareFullRequest = () => {
+    Share.share({
+      message: stringifyValue(log),
+    });
+  };
+
+  const shareFullRequestCurl = () => {
+    Share.share({
+      message: buildCurlCommand(log),
+    });
+  };
+
+  const shareQuery = () => {
+    Share.share({
+      message: stringifyValue(getQueryParams(log.url!)),
+    });
+  };
+
+  const shareRequestHeaders = () => {
+    Share.share({
+      message: stringifyValue(log.requestHeaders),
+    });
+  };
+
+  const shareRequestBody = () => {
+    Share.share({
+      message: stringifyValue(log.requestBody),
+    });
+  };
+
+  const shareResponseBody = () => {
+    Share.share({
+      message: stringifyValue(log.responseBody),
+    });
   };
 
   return (
@@ -50,27 +91,52 @@ export const LogDetail = (props: LogDetailPropsType) => {
               <Text style={styles.detailsValue}>{formatDuration(log)}</Text>
             </View>
           </View>
+          <Button
+            title="Share Full Request"
+            onPress={shareFullRequest}
+            style={styles.wrapper}
+          />
+          <Button
+            title="Share Full Request (as cURL)"
+            onPress={shareFullRequestCurl}
+            style={styles.wrapper}
+          />
         </View>
         <View style={styles.section}>
-          <Text style={styles.detailsLabel}>Request Query</Text>
+          <View style={styles.row}>
+            <Text style={styles.detailsLabel}>Request Query</Text>
+            <Button title="Share Request Query" onPress={shareQuery} />
+          </View>
           <Text style={styles.detailsValue} selectable>
             {stringifyValue(getQueryParams(log.url!))}
           </Text>
         </View>
         <View style={styles.section}>
-          <Text style={styles.detailsLabel}>Request Headers</Text>
+          <View style={styles.row}>
+            <Text style={styles.detailsLabel}>Request Headers</Text>
+            <Button
+              title="Share Request Headers"
+              onPress={shareRequestHeaders}
+            />
+          </View>
           <Text style={styles.detailsValue} selectable>
             {stringifyValue(log.requestHeaders)}
           </Text>
         </View>
         <View style={styles.section}>
-          <Text style={styles.detailsLabel}>Request Body</Text>
+          <View style={styles.row}>
+            <Text style={styles.detailsLabel}>Request Body</Text>
+            <Button title="Share Request Body" onPress={shareRequestBody} />
+          </View>
           <Text style={styles.detailsValue} selectable>
             {stringifyValue(log.requestBody)}
           </Text>
         </View>
         <View style={styles.section}>
-          <Text style={styles.detailsLabel}>Response Body</Text>
+          <View style={styles.row}>
+            <Text style={styles.detailsLabel}>Response Body</Text>
+            <Button title="Share Response Body" onPress={shareResponseBody} />
+          </View>
           <Text style={styles.detailsValue} selectable>
             {stringifyValue(log.responseBody)}
           </Text>
@@ -117,6 +183,7 @@ const styles = StyleSheet.create({
   },
   detailsValue: {
     color: '#E5E7EB',
+    marginTop: 6,
   },
   detailsRow: {
     flexDirection: 'row',
@@ -125,5 +192,12 @@ const styles = StyleSheet.create({
   },
   detailsRowItem: {
     flex: 1,
+  },
+  wrapper: {
+    marginTop: 12,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });
